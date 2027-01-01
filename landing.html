@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gazami and i</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .splash-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .splash-wrap img {
+      max-width: min(720px, 88vw);
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-wrap" id="splashWrap">
+    <img id="splashImg" src="" alt="opening">
+  </div>
+
+  <script>
+    // 접속할 때마다 랜덤으로 뽑을 구글 드라이브 사진 공유 링크 10개
+    const OPENING_PHOTOS = [
+      "https://drive.google.com/file/d/1IUlr4jI_JmVk_KCJl5AryOyXnlJx9Wbd/view?usp=sharing",
+      "https://drive.google.com/file/d/1GEmy4tna8EFs0GvKQhWG-H_roEmoyXj-/view?usp=sharing",
+      "https://drive.google.com/file/d/1og3Q84zbGWWxgUQkAtEGhy7nZJ-vi3GW/view?usp=sharing",
+      "https://drive.google.com/file/d/1FBlizZah1angKdjYw5DPnYab008u-Iwr/view?usp=sharing",
+      "https://drive.google.com/file/d/1Dg3EwUy1tvclY3j99l6SJfzLjHqS8Iyi/view?usp=sharing",
+      "https://drive.google.com/file/d/16M42-8sXJKDml-Zsf0kEJW_7ibySmSUA/view?usp=sharing",
+      "https://drive.google.com/file/d/1Rvzsaf-9UmInRcX9O-II6cTjBhwzW60h/view?usp=sharing",
+      "https://drive.google.com/file/d/1CFfBD03ltmDMAREDN5nfbDBXbKzodSJf/view?usp=sharing",
+    ];
+    const NEXT_PAGE = "./archive.html"; // 아카이브 파일명이 index.html이면 "./index.html"로 맞추세요
+
+    function toDriveImageUrl(rawUrl) {
+      const url = String(rawUrl || "").trim();
+      if (!url) return "";
+      const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch) return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1600`;
+      const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idMatch) return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
+      return url;
+    }
+
+    const imgEl = document.getElementById("splashImg");
+    if (OPENING_PHOTOS.length > 0) {
+      const randomIdx = Math.floor(Math.random() * OPENING_PHOTOS.length);
+      imgEl.src = toDriveImageUrl(OPENING_PHOTOS[randomIdx]);
+    }
+
+    document.addEventListener("click", () => {
+      window.location.href = NEXT_PAGE;
+    });
+  </script>
+</body>
+</html>
