@@ -322,7 +322,6 @@ function renderGuestbookViewer() {
   vCategory.textContent = "GUESTBOOK";
   vDate.textContent = "";
   vTitle.textContent = "방명록";
-  vDesc.textContent = "남겨주신 글은 구글 시트에 저장됩니다.";
 
   const listHtml = guestbookEntries.length === 0
     ? `<div class="empty-state" style="padding:16px 0;">첫 번째 방명록을 남겨보세요.</div>`
@@ -339,9 +338,9 @@ function renderGuestbookViewer() {
   viewerBody.innerHTML = `
     <div class="guestbook-wrap">
       <form class="guestbook-form" id="guestbookForm">
-        <input type="text" class="guestbook-input" id="gbName" placeholder="이름 또는 닉네임 (선택)" maxlength="30">
-        <textarea class="guestbook-textarea" id="gbMessage" placeholder="방명록 내용을 입력하세요" required maxlength="500"></textarea>
-        <button type="submit" class="guestbook-submit" id="gbSubmit">등록하기</button>
+        <input type="text" class="guestbook-input" id="gbName" placeholder="name(option)" maxlength="30">
+        <textarea class="guestbook-textarea" id="gbMessage" placeholder=" " required maxlength="500"></textarea>
+        <button type="submit" class="guestbook-submit" id="gbSubmit">보내기</button>
       </form>
       <div class="guestbook-list" id="guestbookList">${listHtml}</div>
     </div>
@@ -354,7 +353,7 @@ function renderGuestbookViewer() {
     const msgInput = document.getElementById("gbMessage");
     const submitBtn = document.getElementById("gbSubmit");
 
-    const name = nameInput.value.trim() || "익명";
+    const name = nameInput.value.trim() || "none";
     const message = msgInput.value.trim();
     if (!message) return;
 
