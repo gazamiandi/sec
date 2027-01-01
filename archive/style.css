@@ -64,22 +64,49 @@ body.resizing .resizer {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
+  flex-shrink: 0;
 }
 
 .site-title-btn {
   padding: 0;
   border: none;
+  border-radius: 0;
   background: transparent;
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #222222;
+  font-size: 13px;
+  font-weight: 600;
   font-family: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0.04em;
   cursor: pointer;
   text-align: left;
+  line-height: 1.2;
 }
 .site-title-btn:hover {
   opacity: 0.65;
+}
+
+/* 우측 상단 연한 텍스트 형태의 방명록 링크 */
+.guestbook-link {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #9e9e9e;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  letter-spacing: 0;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.guestbook-link:hover,
+.guestbook-link.active {
+  color: #222222;
+  font-weight: 500;
 }
 
 /* 글 목록 위 태그 모음 */
@@ -150,29 +177,6 @@ body.resizing .resizer {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-/* 왼쪽 하단 방명록 링크 */
-.pane-footer {
-  padding: 10px 16px;
-  border-top: 1px solid #d4d4d4;
-  background: #ffffff;
-  flex-shrink: 0;
-}
-
-.guestbook-link {
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #888888;
-  font-size: 12px;
-  font-family: inherit;
-  cursor: pointer;
-}
-.guestbook-link:hover,
-.guestbook-link.active {
-  color: #222222;
-  font-weight: 500;
 }
 
 /* 오른쪽: 자료 뷰어 영역 */
