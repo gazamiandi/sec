@@ -2,6 +2,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqNRrLeYmvlvI0vQp3P6ww
 
 const itemList = document.getElementById("itemList");
 const itemCount = document.getElementById("itemCount");
+const tagBar = document.getElementById("tagBar");
 const vCategory = document.getElementById("vCategory");
 const vDate = document.getElementById("vDate");
 const vTitle = document.getElementById("vTitle");
@@ -9,6 +10,8 @@ const vDesc = document.getElementById("vDesc");
 const viewerBody = document.getElementById("viewerBody");
 const mobileBackBtn = document.getElementById("mobileBackBtn");
 
+let allItems = [];
+let selectedTag = "ALL";
 let slideUrls = [];
 let slideIndex = 0;
 
@@ -52,6 +55,68 @@ function formatDate(raw) {
     if (y && m && day) return `${y}-${m}-${day}`;
   }
   return s;
+}
+
+function parseTags(rawCategory) {
+  return String(rawCategory || "")
+    .split(",")
+    .map(t => t.trim())
+    .filter(Boolean);
+}
+
+function renderTagBar() {
+  const tagSet = new Set();
+  allItems.forEach(item => {
+    parseTags(item.category).forEach(tag => tagSet.add(tag));
+  });
+
+  const tags = ["ALL", ...Array.from(tagSet)];
+  tagBar.innerHTML = "";
+
+  tags.forEach(tag => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `tag-btn${selectedTag === tag ? " active" : ""}`;
+    btn.textContent = tag;
+    btn.onclick = () => {
+      selectedTag = tag;
+      renderTagBar();
+      renderFilteredList();
+    };
+    tagBar.appendChild(btn);
+  });
+}
+
+function renderFilteredList() {
+  const filtered = selectedTag === "ALL"
+    ? allItems
+    : allItems.filter(item => parseTags(item.category).includes(selectedTag));
+
+  itemCount.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    itemList.innerHTML = `<div class="loading">해당 태그의 글이 없습니다.</div>`;
+    return;
+  }
+
+  itemList.innerHTML = "";
+  filtered.forEach((item, idx) => {
+    const displayDate = formatDate(item.date);
+    const el = document.createElement("div");
+    el.className = "list-item";
+    el.innerHTML = `
+      <div class="item-meta">
+        <span>${item.category || "ARCHIVE"}</span>
+        <span>${displayDate}</span>
+      </div>
+      <div class="item-title">${item.title || "제목 없음"}</div>
+      <div class="item-desc">${item.description || ""}</div>
+    `;
+    el.onclick = () => selectItem(item, displayDate, el, true);
+    itemList.appendChild(el);
+
+    if (idx === 0) selectItem(item, displayDate, el, false);
+  });
 }
 
 function extractDriveId(rawUrl) {
@@ -137,33 +202,16 @@ document.addEventListener("keydown", (e) => {
 async function loadArchive() {
   try {
     const res = await fetch(API_URL);
-    const items = await res.json();
-    itemCount.textContent = items.length;
+    allItems = await res.json();
+    itemCount.textContent = allItems.length;
 
-    if (items.length === 0) {
+    if (allItems.length === 0) {
       itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
       return;
     }
 
-    itemList.innerHTML = "";
-    items.forEach((item, idx) => {
-      const displayDate = formatDate(item.date);
-      const el = document.createElement("div");
-      el.className = "list-item";
-      el.innerHTML = `
-        <div class="item-meta">
-          <span>${item.category || "ARCHIVE"}</span>
-          <span>${displayDate}</span>
-        </div>
-        <div class="item-title">${item.title || "제목 없음"}</div>
-        <div class="item-desc">${item.description || ""}</div>
-      `;
-      el.onclick = () => selectItem(item, displayDate, el, true);
-      itemList.appendChild(el);
-
-      // PC 화면에서는 첫 항목을 미리 선택해 두되, 모바일에서는 목록 화면을 먼저 유지
-      if (idx === 0) selectItem(item, displayDate, el, false);
-    });
+    renderTagBar();
+    renderFilteredList();
   } catch (err) {
     itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
   }
