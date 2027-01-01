@@ -63,7 +63,7 @@ body.resizing .viewer-body iframe {
 .resizer:hover::after,
 body.resizing .resizer::after {
   width: 4px;
-  background-color: #222222;
+  background-color: #134b7c;
 }
 
 .pane-header {
