@@ -353,7 +353,7 @@ function renderGuestbookViewer() {
     <div class="guestbook-wrap">
       <div class="guestbook-header">
         <div class="guestbook-title">방명록</div>
-        <p class="guestbook-greeting">안녕하세요?</p>
+        <p class="guestbook-greeting">안녕하세요? 인사를 남겨주세요</p>
       </div>
       <form class="guestbook-form" id="guestbookForm">
         <input type="text" class="guestbook-input" id="gbName" placeholder="name(option)" maxlength="30">
