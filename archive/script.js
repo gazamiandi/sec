@@ -2,8 +2,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxx5IGdArHZ20cLEupAStcE
 
 const listPane = document.getElementById("listPane");
 const paneResizer = document.getElementById("paneResizer");
-const tabArchive = document.getElementById("tabArchive");
-const tabGuestbook = document.getElementById("tabGuestbook");
+const homeArchiveBtn = document.getElementById("homeArchiveBtn");
+const openGuestbookBtn = document.getElementById("openGuestbookBtn");
 const itemList = document.getElementById("itemList");
 const itemCount = document.getElementById("itemCount");
 const tagBar = document.getElementById("tagBar");
@@ -14,7 +14,7 @@ const vDesc = document.getElementById("vDesc");
 const viewerBody = document.getElementById("viewerBody");
 const mobileBackBtn = document.getElementById("mobileBackBtn");
 
-let currentMode = "archive";
+let isGuestbookOpen = false;
 let allItems = [];
 let guestbookEntries = [];
 let selectedTag = "ALL";
@@ -87,6 +87,21 @@ function formatDate(raw) {
   return s;
 }
 
+function formatGuestbookDate(raw) {
+  if (!raw) return "";
+  const s = String(raw).trim();
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Seoul",
+      month: "long",
+      day: "2-digit",
+      year: "numeric"
+    }).format(d);
+  }
+  return s;
+}
+
 function escapeHtml(str) {
   return String(str || "")
     .replaceAll("&", "&amp;")
@@ -125,7 +140,7 @@ function renderTagBar() {
   });
 }
 
-function renderFilteredList() {
+function renderFilteredList(selectFirst = false) {
   const filtered = selectedTag === "ALL"
     ? allItems
     : allItems.filter(item => parseTags(item.category).includes(selectedTag));
@@ -138,6 +153,10 @@ function renderFilteredList() {
   }
 
   itemList.innerHTML = "";
+  let firstEl = null;
+  let firstItem = null;
+  let firstDate = "";
+
   filtered.forEach((item, idx) => {
     const displayDate = formatDate(item.date);
     const el = document.createElement("div");
@@ -153,8 +172,16 @@ function renderFilteredList() {
     el.onclick = () => selectItem(item, displayDate, el, true);
     itemList.appendChild(el);
 
-    if (idx === 0) selectItem(item, displayDate, el, false);
+    if (idx === 0) {
+      firstEl = el;
+      firstItem = item;
+      firstDate = displayDate;
+    }
   });
+
+  if ((!isGuestbookOpen || selectFirst) && firstItem) {
+    selectItem(firstItem, firstDate, firstEl, false);
+  }
 }
 
 function extractDriveId(rawUrl) {
@@ -227,7 +254,7 @@ function renderSlide() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (currentMode !== "archive" || slideUrls.length <= 1) return;
+  if (isGuestbookOpen || slideUrls.length <= 1) return;
   if (e.key === "ArrowLeft") {
     slideIndex = (slideIndex - 1 + slideUrls.length) % slideUrls.length;
     renderSlide();
@@ -242,27 +269,26 @@ async function loadArchive() {
     const res = await fetch(API_URL);
     allItems = await res.json();
 
-    if (currentMode === "archive") {
-      itemCount.textContent = allItems.length;
-      if (allItems.length === 0) {
-        itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
-        return;
-      }
-      renderTagBar();
-      renderFilteredList();
+    itemCount.textContent = allItems.length;
+    if (allItems.length === 0) {
+      itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
+      return;
     }
+    renderTagBar();
+    renderFilteredList();
   } catch (err) {
-    if (currentMode === "archive") {
-      itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
-    }
+    itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
   }
 }
 
 function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
+  isGuestbookOpen = false;
+  if (openGuestbookBtn) openGuestbookBtn.classList.remove("active");
+
   document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
   if (el) el.classList.add("active");
 
-  vCategory.textContent = item.category || "ARCHIVE";
+  vCategory.textContent = item.category || "archive";
   vDate.textContent = displayDate || "";
   vTitle.textContent = item.title || "제목 없음";
   vDesc.textContent = item.description || "";
@@ -288,33 +314,13 @@ function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
   }
 }
 
-function renderGuestbookListPane() {
-  tagBar.innerHTML = "";
-  itemCount.textContent = guestbookEntries.length;
-
-  if (guestbookEntries.length === 0) {
-    itemList.innerHTML = `<div class="loading">아직 방명록 글이 없습니다.</div>`;
-    return;
-  }
-
-  itemList.innerHTML = "";
-  guestbookEntries.forEach((entry) => {
-    const el = document.createElement("div");
-    el.className = "list-item";
-    el.innerHTML = `
-      <div class="item-meta">
-        <span>${escapeHtml(entry.name || "익명")}</span>
-        <span>${escapeHtml(entry.date || "")}</span>
-      </div>
-      <div class="item-desc">${escapeHtml(entry.message || "")}</div>
-    `;
-    el.onclick = () => {
-      document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
-      el.classList.add("active");
-      enterMobileViewer();
-    };
-    itemList.appendChild(el);
-  });
+function returnToArchive() {
+  isGuestbookOpen = false;
+  if (openGuestbookBtn) openGuestbookBtn.classList.remove("active");
+  selectedTag = "ALL";
+  renderTagBar();
+  renderFilteredList(true);
+  exitMobileViewer();
 }
 
 function renderGuestbookViewer() {
@@ -322,15 +328,15 @@ function renderGuestbookViewer() {
   vCategory.textContent = "guestbook";
   vDate.textContent = "";
   vTitle.textContent = "방명록";
-  vDesc.textContent = ""; // 이전 게시글 설명이 남아 있지 않도록 초기화
-  
+  vDesc.textContent = "";
+
   const listHtml = guestbookEntries.length === 0
     ? `<div class="empty-state" style="padding:16px 0;">첫 번째 글을 남겨보세요.</div>`
     : guestbookEntries.map((entry) => `
         <div class="guestbook-item">
           <div class="guestbook-meta">
             <span class="guestbook-author">${escapeHtml(entry.name || "unknown")}</span>
-            <span>${escapeHtml(entry.date || "")}</span>
+            <span>${escapeHtml(formatGuestbookDate(entry.date))}</span>
           </div>
           <div class="guestbook-text">${escapeHtml(entry.message || "")}</div>
         </div>
@@ -377,42 +383,43 @@ function renderGuestbookViewer() {
       });
       nameInput.value = "";
       msgInput.value = "";
-      renderGuestbookListPane();
       renderGuestbookViewer();
     } catch (err) {
       alert("방명록을 저장하지 못했어요. Apps Script의 doPost 배포를 확인해주세요.");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "등록하기";
+      submitBtn.textContent = "보내기";
     }
   });
 }
 
-async function switchMode(mode) {
-  currentMode = mode;
-  tabArchive.classList.toggle("active", mode === "archive");
-  tabGuestbook.classList.toggle("active", mode === "guestbook");
+async function openGuestbook() {
+  isGuestbookOpen = true;
+  if (openGuestbookBtn) openGuestbookBtn.classList.add("active");
+  document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
 
-  if (mode === "archive") {
-    renderTagBar();
-    renderFilteredList();
-    return;
-  }
-
-  itemList.innerHTML = `<div class="loading">방명록 불러오는 중...</div>`;
   renderGuestbookViewer();
+  enterMobileViewer();
 
   try {
     const res = await fetch(`${API_URL}?type=guestbook`);
     guestbookEntries = await res.json();
-    renderGuestbookListPane();
-    renderGuestbookViewer();
+    if (isGuestbookOpen) {
+      renderGuestbookViewer();
+    }
   } catch (err) {
-    itemList.innerHTML = `<div class="loading">방명록을 불러오지 못했어요.</div>`;
+    if (isGuestbookOpen) {
+      renderGuestbookViewer();
+    }
   }
 }
 
-tabArchive.addEventListener("click", () => switchMode("archive"));
-tabGuestbook.addEventListener("click", () => switchMode("guestbook"));
+if (homeArchiveBtn) {
+  homeArchiveBtn.addEventListener("click", returnToArchive);
+}
+
+if (openGuestbookBtn) {
+  openGuestbookBtn.addEventListener("click", openGuestbook);
+}
 
 loadArchive();
