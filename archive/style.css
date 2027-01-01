@@ -39,8 +39,6 @@ body.resizing .viewer-body iframe {
 /* 좌우 분할 세로선 (드래그 핸들) */
 .resizer {
   width: 7px;
-  margin-left: -3px;
-  margin-right: -3px;
   padding: 0 3px;
   background-clip: content-box;
   background-color: #d4d4d4;
