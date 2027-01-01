@@ -6,7 +6,6 @@ const vCategory = document.getElementById("vCategory");
 const vDate = document.getElementById("vDate");
 const vTitle = document.getElementById("vTitle");
 const vDesc = document.getElementById("vDesc");
-const vOpenLink = document.getElementById("vOpenLink");
 const viewerBody = document.getElementById("viewerBody");
 
 let slideUrls = [];
@@ -68,7 +67,6 @@ function renderSlide() {
   if (slideUrls.length === 0) return;
   const currentRaw = slideUrls[slideIndex];
   const imgSrc = toImageUrl(currentRaw);
-  vOpenLink.href = currentRaw;
 
   const arrowStyle = `
     position:absolute;top:50%;transform:translateY(-50%);
@@ -159,20 +157,16 @@ function selectItem(item, displayDate, el) {
   const urls = rawField.split(",").map(s => s.trim()).filter(Boolean);
 
   if (urls.length > 1) {
-    vOpenLink.classList.remove("hidden");
     slideUrls = urls;
     slideIndex = 0;
     renderSlide();
   } else if (urls.length === 1) {
     slideUrls = [];
     const embedUrl = toEmbedUrl(urls[0]);
-    vOpenLink.href = urls[0];
-    vOpenLink.classList.remove("hidden");
     viewerBody.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
   } else {
     slideUrls = [];
-    vOpenLink.classList.add("hidden");
-    viewerBody.innerHTML = `<div class="empty-state">연결된 드라이브 파일이 없습니다.</div>`;
+    viewerBody.innerHTML = "";
   }
 }
 
