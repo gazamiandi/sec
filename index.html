@@ -11,29 +11,29 @@
     <!-- 왼쪽: 텍스트 목록 (제목과 글) -->
     <aside class="list-pane">
       <div class="pane-header">
-        <span class="site-title">  gazami and i</span>
+        <span class="site-title">gazami and i</span>
         <span class="count" id="itemCount">0</span>
       </div>
       <div class="item-list" id="itemList">
-        <div class="loading">불러오는 중...</div>
+        <div class="loading">roading...</div>
       </div>
     </aside>
 
-    <!-- 오른쪽: 선택한 자료 뷰어 (PDF, Word, 이미지 등) -->
+    <!-- 오른쪽: 선택한 자료 뷰어 -->
     <main class="viewer-pane">
       <div class="viewer-header" id="viewerHeader">
+        <button id="mobileBackBtn" class="mobile-back-btn hidden" type="button">← 목록</button>
         <div class="v-meta">
           <span id="vCategory" class="v-cat">-</span>
           <span id="vDate" class="v-date">-</span>
         </div>
         <div class="v-title-row">
-          <h1 id="vTitle">welcome</h1>
-          <a id="vOpenLink" class="open-btn hidden" href="#" target="_blank" rel="noopener">새 창으로 열기 ↗</a>
+          <h1 id="vTitle">select an item</h1>
         </div>
         <p id="vDesc" class="v-desc"></p>
       </div>
       <div class="viewer-body" id="viewerBody">
-        <div class="empty-state">조금만 기다려 바~</div>
+        <div class="empty-state"></div>
       </div>
     </main>
   </div>
