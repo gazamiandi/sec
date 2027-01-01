@@ -144,7 +144,7 @@ function renderFilteredList() {
     el.className = "list-item";
     el.innerHTML = `
       <div class="item-meta">
-        <span>${escapeHtml(item.category || "ARCHIVE")}</span>
+        <span>${escapeHtml(item.category || "archive")}</span>
         <span>${escapeHtml(displayDate)}</span>
       </div>
       <div class="item-title">${escapeHtml(item.title || "제목 없음")}</div>
@@ -324,11 +324,11 @@ function renderGuestbookViewer() {
   vTitle.textContent = "방명록";
 
   const listHtml = guestbookEntries.length === 0
-    ? `<div class="empty-state" style="padding:16px 0;">첫 번째 방명록을 남겨보세요.</div>`
+    ? `<div class="empty-state" style="padding:16px 0;">첫 번째 글을 남겨보세요.</div>`
     : guestbookEntries.map((entry) => `
         <div class="guestbook-item">
           <div class="guestbook-meta">
-            <span class="guestbook-author">${escapeHtml(entry.name || "익명")}</span>
+            <span class="guestbook-author">${escapeHtml(entry.name || "unknown")}</span>
             <span>${escapeHtml(entry.date || "")}</span>
           </div>
           <div class="guestbook-text">${escapeHtml(entry.message || "")}</div>
@@ -353,7 +353,7 @@ function renderGuestbookViewer() {
     const msgInput = document.getElementById("gbMessage");
     const submitBtn = document.getElementById("gbSubmit");
 
-    const name = nameInput.value.trim() || "none";
+    const name = nameInput.value.trim() || "unknown";
     const message = msgInput.value.trim();
     if (!message) return;
 
