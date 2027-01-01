@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>gazami and i | home</title>
+  <title>Archive — Portfolio & Notes</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +14,12 @@
         <span class="site-title">gazami and i</span>
         <span class="count" id="itemCount">0</span>
       </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" id="tabArchive" data-mode="archive">ARCHIVE</button>
+        <button type="button" class="mode-tab" id="tabGuestbook" data-mode="guestbook">GUESTBOOK</button>
+      </div>
+
       <div class="tag-bar" id="tagBar"></div>
       <div class="item-list" id="itemList">
         <div class="loading">roading...</div>
@@ -23,7 +29,7 @@
     <!-- 좌우 너비 조절 세로선 -->
     <div class="resizer" id="paneResizer" aria-label="영역 너비 조절"></div>
 
-    <!-- 오른쪽: 선택한 자료 뷰어 -->
+    <!-- 오른쪽: 선택한 자료 뷰어 또는 방명록 -->
     <main class="viewer-pane">
       <div class="viewer-header" id="viewerHeader">
         <button id="mobileBackBtn" class="mobile-back-btn hidden" type="button">← 목록</button>
