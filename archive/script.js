@@ -1,7 +1,9 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbzqNRrLeYmvlvI0vQp3P6ww3WJX3MPE8eSb4jhXqg-ck2Ryph3EYUt9Jqm12e4-01VZkw/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxx5IGdArHZ20cLEupAStcE2IEoqYIMZnfTKemh7grXSq8u9OAD3c3z4-vIUZb5r2KICQ/exec";
 
 const listPane = document.getElementById("listPane");
 const paneResizer = document.getElementById("paneResizer");
+const tabArchive = document.getElementById("tabArchive");
+const tabGuestbook = document.getElementById("tabGuestbook");
 const itemList = document.getElementById("itemList");
 const itemCount = document.getElementById("itemCount");
 const tagBar = document.getElementById("tagBar");
@@ -12,13 +14,14 @@ const vDesc = document.getElementById("vDesc");
 const viewerBody = document.getElementById("viewerBody");
 const mobileBackBtn = document.getElementById("mobileBackBtn");
 
+let currentMode = "archive";
 let allItems = [];
+let guestbookEntries = [];
 let selectedTag = "ALL";
 let slideUrls = [];
 let slideIndex = 0;
 let isResizing = false;
 
-// 세로선 클릭 후 좌우 드래그로 목록/뷰어 너비 조절
 if (paneResizer && listPane) {
   paneResizer.addEventListener("mousedown", (e) => {
     if (isMobileViewport()) return;
@@ -84,6 +87,14 @@ function formatDate(raw) {
   return s;
 }
 
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function parseTags(rawCategory) {
   return String(rawCategory || "")
     .split(",")
@@ -133,11 +144,11 @@ function renderFilteredList() {
     el.className = "list-item";
     el.innerHTML = `
       <div class="item-meta">
-        <span>${item.category || "ARCHIVE"}</span>
-        <span>${displayDate}</span>
+        <span>${escapeHtml(item.category || "ARCHIVE")}</span>
+        <span>${escapeHtml(displayDate)}</span>
       </div>
-      <div class="item-title">${item.title || "제목 없음"}</div>
-      <div class="item-desc">${item.description || ""}</div>
+      <div class="item-title">${escapeHtml(item.title || "제목 없음")}</div>
+      <div class="item-desc">${escapeHtml(item.description || "")}</div>
     `;
     el.onclick = () => selectItem(item, displayDate, el, true);
     itemList.appendChild(el);
@@ -216,7 +227,7 @@ function renderSlide() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (slideUrls.length <= 1) return;
+  if (currentMode !== "archive" || slideUrls.length <= 1) return;
   if (e.key === "ArrowLeft") {
     slideIndex = (slideIndex - 1 + slideUrls.length) % slideUrls.length;
     renderSlide();
@@ -230,23 +241,26 @@ async function loadArchive() {
   try {
     const res = await fetch(API_URL);
     allItems = await res.json();
-    itemCount.textContent = allItems.length;
 
-    if (allItems.length === 0) {
-      itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
-      return;
+    if (currentMode === "archive") {
+      itemCount.textContent = allItems.length;
+      if (allItems.length === 0) {
+        itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
+        return;
+      }
+      renderTagBar();
+      renderFilteredList();
     }
-
-    renderTagBar();
-    renderFilteredList();
   } catch (err) {
-    itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
+    if (currentMode === "archive") {
+      itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
+    }
   }
 }
 
 function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
   document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
-  el.classList.add("active");
+  if (el) el.classList.add("active");
 
   vCategory.textContent = item.category || "ARCHIVE";
   vDate.textContent = displayDate || "";
@@ -273,5 +287,132 @@ function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
     enterMobileViewer();
   }
 }
+
+function renderGuestbookListPane() {
+  tagBar.innerHTML = "";
+  itemCount.textContent = guestbookEntries.length;
+
+  if (guestbookEntries.length === 0) {
+    itemList.innerHTML = `<div class="loading">아직 방명록 글이 없습니다.</div>`;
+    return;
+  }
+
+  itemList.innerHTML = "";
+  guestbookEntries.forEach((entry) => {
+    const el = document.createElement("div");
+    el.className = "list-item";
+    el.innerHTML = `
+      <div class="item-meta">
+        <span>${escapeHtml(entry.name || "익명")}</span>
+        <span>${escapeHtml(entry.date || "")}</span>
+      </div>
+      <div class="item-desc">${escapeHtml(entry.message || "")}</div>
+    `;
+    el.onclick = () => {
+      document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
+      el.classList.add("active");
+      enterMobileViewer();
+    };
+    itemList.appendChild(el);
+  });
+}
+
+function renderGuestbookViewer() {
+  slideUrls = [];
+  vCategory.textContent = "GUESTBOOK";
+  vDate.textContent = "";
+  vTitle.textContent = "방명록";
+  vDesc.textContent = "남겨주신 글은 구글 시트에 저장됩니다.";
+
+  const listHtml = guestbookEntries.length === 0
+    ? `<div class="empty-state" style="padding:16px 0;">첫 번째 방명록을 남겨보세요.</div>`
+    : guestbookEntries.map((entry) => `
+        <div class="guestbook-item">
+          <div class="guestbook-meta">
+            <span class="guestbook-author">${escapeHtml(entry.name || "익명")}</span>
+            <span>${escapeHtml(entry.date || "")}</span>
+          </div>
+          <div class="guestbook-text">${escapeHtml(entry.message || "")}</div>
+        </div>
+      `).join("");
+
+  viewerBody.innerHTML = `
+    <div class="guestbook-wrap">
+      <form class="guestbook-form" id="guestbookForm">
+        <input type="text" class="guestbook-input" id="gbName" placeholder="이름 또는 닉네임 (선택)" maxlength="30">
+        <textarea class="guestbook-textarea" id="gbMessage" placeholder="방명록 내용을 입력하세요" required maxlength="500"></textarea>
+        <button type="submit" class="guestbook-submit" id="gbSubmit">등록하기</button>
+      </form>
+      <div class="guestbook-list" id="guestbookList">${listHtml}</div>
+    </div>
+  `;
+
+  const form = document.getElementById("guestbookForm");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById("gbName");
+    const msgInput = document.getElementById("gbMessage");
+    const submitBtn = document.getElementById("gbSubmit");
+
+    const name = nameInput.value.trim() || "익명";
+    const message = msgInput.value.trim();
+    if (!message) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "등록 중...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ name, message })
+      });
+      const result = await res.json();
+      if (!result.ok) throw new Error(result.error || "failed");
+
+      guestbookEntries.unshift({
+        name: result.name || name,
+        message: result.message || message,
+        date: result.date || ""
+      });
+      nameInput.value = "";
+      msgInput.value = "";
+      renderGuestbookListPane();
+      renderGuestbookViewer();
+    } catch (err) {
+      alert("방명록을 저장하지 못했어요. Apps Script의 doPost 배포를 확인해주세요.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "등록하기";
+    }
+  });
+}
+
+async function switchMode(mode) {
+  currentMode = mode;
+  tabArchive.classList.toggle("active", mode === "archive");
+  tabGuestbook.classList.toggle("active", mode === "guestbook");
+
+  if (mode === "archive") {
+    renderTagBar();
+    renderFilteredList();
+    return;
+  }
+
+  itemList.innerHTML = `<div class="loading">방명록 불러오는 중...</div>`;
+  renderGuestbookViewer();
+
+  try {
+    const res = await fetch(`${API_URL}?type=guestbook`);
+    guestbookEntries = await res.json();
+    renderGuestbookListPane();
+    renderGuestbookViewer();
+  } catch (err) {
+    itemList.innerHTML = `<div class="loading">방명록을 불러오지 못했어요.</div>`;
+  }
+}
+
+tabArchive.addEventListener("click", () => switchMode("archive"));
+tabGuestbook.addEventListener("click", () => switchMode("guestbook"));
 
 loadArchive();
