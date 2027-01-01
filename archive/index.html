@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="wrapper">
-    <!-- 왼쪽: 텍스트 목록 (제목과 글) -->
+    <!-- 왼쪽: 목록 영역 (기본 2줄 요약, 클릭 시 칸이 늘어나며 전문 표시) -->
     <aside class="list-pane" id="listPane">
       <div class="pane-header">
         <button type="button" class="site-title-btn" id="homeArchiveBtn">gazami and i</button>
@@ -16,26 +16,16 @@
       </div>
       <div class="tag-bar" id="tagBar"></div>
       <div class="item-list" id="itemList">
-        <div class="loading">roading...</div>
+        <div class="loading">loading...</div>
       </div>
     </aside>
 
     <!-- 좌우 너비 조절 세로선 -->
     <div class="resizer" id="paneResizer" aria-label="영역 너비 조절"></div>
 
-    <!-- 오른쪽: 선택한 자료 뷰어 -->
+    <!-- 오른쪽: 자료 뷰어 / 방명록 영역 -->
     <main class="viewer-pane">
-      <div class="viewer-header" id="viewerHeader">
-        <button id="mobileBackBtn" class="mobile-back-btn hidden" type="button">← 목록</button>
-        <div class="v-meta">
-          <span id="vCategory" class="v-cat">-</span>
-          <span id="vDate" class="v-date">-</span>
-        </div>
-        <div class="v-title-row">
-          <h1 id="vTitle">...</h1>
-        </div>
-        <p id="vDesc" class="v-desc"></p>
-      </div>
+      <button id="mobileBackBtn" class="mobile-back-btn hidden" type="button">← 목록</button>
       <div class="viewer-body" id="viewerBody">
         <div class="empty-state"></div>
       </div>
@@ -45,3 +35,163 @@
   <script src="script.js"></script>
 </body>
 </html>
+```[cite: 3]
+
+---
+
+### 2. `style.css`
+```css
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: #ffffff;
+  color: #222;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.resizing .viewer-body iframe {
+  pointer-events: none;
+}
+
+.wrapper {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background: #ffffff;
+}
+
+/* 왼쪽: 목록 영역 */
+.list-pane {
+  width: 380px;
+  min-width: 240px;
+  max-width: 72vw;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+}
+
+/* 좌우 분할 세로선 (드래그 핸들) */
+.resizer {
+  width: 7px;
+  margin-left: -3px;
+  margin-right: -3px;
+  padding: 0 3px;
+  background-clip: content-box;
+  background-color: #d4d4d4;
+  cursor: col-resize;
+  flex-shrink: 0;
+  z-index: 5;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.resizer:hover,
+body.resizing .resizer {
+  background-color: #222222;
+  box-shadow: 0 0 0 2px #222222;
+}
+
+.pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid #d4d4d4;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.site-title-btn {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #222222;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.2;
+}
+.site-title-btn:hover {
+  opacity: 0.65;
+}
+
+/* 우측 상단 연한 텍스트 형태의 방명록 링크 */
+.guestbook-link {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #9e9e9e;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  letter-spacing: 0;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.guestbook-link:hover,
+.guestbook-link.active {
+  color: #222222;
+  font-weight: 500;
+}
+
+/* 글 목록 위 태그 모음 */
+.tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #d4d4d4;
+  background: #ffffff;
+}
+.tag-bar:empty {
+  display: none;
+}
+
+.tag-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a8a8a8;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tag-btn:hover {
+  color: #222222;
+}
+.tag-btn.active {
+  color: #222222;
+  font-weight: 500;
+}
+
+.item-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.list-item {
+  padding: 16px 18px;
+  border-bottom: 1px solid #d4d4d4;
+  cursor: pointer;
+  background: #ffffff;
+  transition: background-color 0.15s ease;
