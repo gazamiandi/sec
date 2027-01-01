@@ -175,9 +175,22 @@ body.resizing .resizer {
   line-height: 1.45;
 }
 
-/* 기본 상태에서는 접혀 있고, 선택(.active)될 때 칸이 늘어나며 전문 표시 */
+/* 기본 상태에서는 2줄 요약으로 표시 */
 .item-desc {
-  display: none;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* 선택(.active)될 때 칸이 늘어나며 전문 표시 */
+.list-item.active .item-desc {
+  display: block;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid #e2e2e2;
@@ -185,11 +198,8 @@ body.resizing .resizer {
   color: #333;
   line-height: 1.72;
   white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.list-item.active .item-desc {
-  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }
 
 /* 오른쪽: 자료 뷰어 영역 (제목/설명 헤더 없이 자료만 표시) */
