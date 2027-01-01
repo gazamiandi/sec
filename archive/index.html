@@ -11,25 +11,22 @@
     <!-- 왼쪽: 텍스트 목록 (제목과 글) -->
     <aside class="list-pane" id="listPane">
       <div class="pane-header">
-        <span class="site-title">gazami and i</span>
+        <button type="button" class="site-title-btn" id="homeArchiveBtn">gazami and i</button>
         <span class="count" id="itemCount">0</span>
       </div>
-
-<div class="mode-tabs" role="tablist">
-        <button type="button" class="mode-tab active" id="tabArchive" data-mode="archive">archive</button>
-        <button type="button" class="mode-tab" id="tabGuestbook" data-mode="guestbook">guestbook</button>
-      </div>
-
       <div class="tag-bar" id="tagBar"></div>
       <div class="item-list" id="itemList">
         <div class="loading">roading...</div>
+      </div>
+      <div class="pane-footer">
+        <button type="button" class="guestbook-link" id="openGuestbookBtn">guestbook</button>
       </div>
     </aside>
 
     <!-- 좌우 너비 조절 세로선 -->
     <div class="resizer" id="paneResizer" aria-label="영역 너비 조절"></div>
 
-    <!-- 오른쪽: 선택한 자료 뷰어 또는 방명록 -->
+    <!-- 오른쪽: 선택한 자료 뷰어 -->
     <main class="viewer-pane">
       <div class="viewer-header" id="viewerHeader">
         <button id="mobileBackBtn" class="mobile-back-btn hidden" type="button">← 목록</button>
@@ -38,7 +35,7 @@
           <span id="vDate" class="v-date">-</span>
         </div>
         <div class="v-title-row">
-          <h1 id="vTitle">음..</h1>
+          <h1 id="vTitle">select an item</h1>
         </div>
         <p id="vDesc" class="v-desc"></p>
       </div>
