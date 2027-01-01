@@ -38,21 +38,22 @@ body.resizing .viewer-body iframe {
 
 /* 좌우 분할 세로선 (드래그 핸들) */
 .resizer {
-  width: 5px;
-  margin-left: -2px;
-  margin-right: -2px;
-  padding: 0 2px;
+  width: 7px;
+  margin-left: -3px;
+  margin-right: -3px;
+  padding: 0 3px;
   background-clip: content-box;
   background-color: #d4d4d4;
   cursor: col-resize;
   flex-shrink: 0;
   z-index: 5;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .resizer:hover,
 body.resizing .resizer {
-  background-color: #888888;
+  background-color: #222222;
+  box-shadow: 0 0 0 2px #222222;
 }
 
 .pane-header {
