@@ -101,7 +101,6 @@ function renderSlide() {
   };
 }
 
-// 키보드 좌우 방향키로도 슬라이드 이동
 document.addEventListener("keydown", (e) => {
   if (slideUrls.length <= 1) return;
   if (e.key === "ArrowLeft") {
@@ -119,4 +118,62 @@ async function loadArchive() {
     const items = await res.json();
     itemCount.textContent = items.length;
 
-    if (items.length ===
+    if (items.length === 0) {
+      itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
+      return;
+    }
+
+    itemList.innerHTML = "";
+    items.forEach((item, idx) => {
+      const displayDate = formatDate(item.date);
+      const el = document.createElement("div");
+      el.className = "list-item";
+      el.innerHTML = `
+        <div class="item-meta">
+          <span>${item.category || "ARCHIVE"}</span>
+          <span>${displayDate}</span>
+        </div>
+        <div class="item-title">${item.title || "제목 없음"}</div>
+        <div class="item-desc">${item.description || ""}</div>
+      `;
+      el.onclick = () => selectItem(item, displayDate, el);
+      itemList.appendChild(el);
+
+      if (idx === 0) selectItem(item, displayDate, el);
+    });
+  } catch (err) {
+    itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
+  }
+}
+
+function selectItem(item, displayDate, el) {
+  document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
+  el.classList.add("active");
+
+  vCategory.textContent = item.category || "ARCHIVE";
+  vDate.textContent = displayDate || "";
+  vTitle.textContent = item.title || "제목 없음";
+  vDesc.textContent = item.description || "";
+
+  const rawField = String(item.driveUrl || "").trim();
+  const urls = rawField.split(",").map(s => s.trim()).filter(Boolean);
+
+  if (urls.length > 1) {
+    vOpenLink.classList.remove("hidden");
+    slideUrls = urls;
+    slideIndex = 0;
+    renderSlide();
+  } else if (urls.length === 1) {
+    slideUrls = [];
+    const embedUrl = toEmbedUrl(urls[0]);
+    vOpenLink.href = urls[0];
+    vOpenLink.classList.remove("hidden");
+    viewerBody.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
+  } else {
+    slideUrls = [];
+    vOpenLink.classList.add("hidden");
+    viewerBody.innerHTML = `<div class="empty-state">연결된 드라이브 파일이 없습니다.</div>`;
+  }
+}
+
+loadArchive();
