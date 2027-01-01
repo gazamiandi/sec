@@ -358,7 +358,7 @@ function renderGuestbookViewer() {
       <form class="guestbook-form" id="guestbookForm">
         <input type="text" class="guestbook-input" id="gbName" placeholder="name(option)" maxlength="30">
         <textarea class="guestbook-textarea" id="gbMessage" placeholder=" " required maxlength="500"></textarea>
-        <button type="submit" class="guestbook-submit" id="gbSubmit">보내기</button>
+        <button type="submit" class="guestbook-submit" id="gbSubmit">등록</button>
       </form>
       <div class="guestbook-list" id="guestbookList">${listHtml}</div>
     </div>
