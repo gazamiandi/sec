@@ -37,6 +37,37 @@ body {
   letter-spacing: 0.04em;
 }
 
+/* 글 목록 위 태그 모음 */
+.tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d4d4d4;
+  background: #ffffff;
+}
+.tag-bar:empty {
+  display: none;
+}
+
+.tag-btn {
+  padding: 3px 8px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #555;
+  font-size: 11px;
+  cursor: pointer;
+}
+.tag-btn:hover {
+  background: #f7f7f7;
+  color: #222;
+}
+.tag-btn.active {
+  background: #222;
+  color: #ffffff;
+  border-color: #222;
+}
+
 .item-list {
   flex: 1;
   overflow-y: auto;
@@ -170,7 +201,6 @@ body {
     height: 100%;
   }
 
-  /* 글을 선택했을 때만 목록을 숨기고 뷰어를 표시 */
   body.mobile-view-viewer .list-pane {
     display: none;
   }
