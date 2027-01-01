@@ -40,7 +40,6 @@
   </div>
 
   <script>
-    // 접속할 때마다 랜덤으로 뽑을 구글 드라이브 사진 공유 링크 10개
     const OPENING_PHOTOS = [
       "https://drive.google.com/file/d/1IUlr4jI_JmVk_KCJl5AryOyXnlJx9Wbd/view?usp=sharing",
       "https://drive.google.com/file/d/1GEmy4tna8EFs0GvKQhWG-H_roEmoyXj-/view?usp=sharing",
@@ -49,9 +48,11 @@
       "https://drive.google.com/file/d/1Dg3EwUy1tvclY3j99l6SJfzLjHqS8Iyi/view?usp=sharing",
       "https://drive.google.com/file/d/16M42-8sXJKDml-Zsf0kEJW_7ibySmSUA/view?usp=sharing",
       "https://drive.google.com/file/d/1Rvzsaf-9UmInRcX9O-II6cTjBhwzW60h/view?usp=sharing",
-      "https://drive.google.com/file/d/1CFfBD03ltmDMAREDN5nfbDBXbKzodSJf/view?usp=sharing",
+      "https://drive.google.com/file/d/1CFfBD03ltmDMAREDN5nfbDBXbKzodSJf/view?usp=sharing"
     ];
-    const NEXT_PAGE = "./archive.html"; // 아카이브 파일명이 index.html이면 "./index.html"로 맞추세요
+
+    const PICK_COUNT = 2; // 8장 중 랜덤으로 뽑아 보여줄 장수
+    const NEXT_PAGE = "./archive.html";
 
     function toDriveImageUrl(rawUrl) {
       const url = String(rawUrl || "").trim();
@@ -63,14 +64,39 @@
       return url;
     }
 
+    function pickRandomPhotos(list, count) {
+      const valid = list.map(u => String(u || "").trim()).filter(Boolean);
+      const copy = [...valid];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    const pickedPhotos = pickRandomPhotos(OPENING_PHOTOS, PICK_COUNT);
+    let stepIndex = 0;
     const imgEl = document.getElementById("splashImg");
-    if (OPENING_PHOTOS.length > 0) {
-      const randomIdx = Math.floor(Math.random() * OPENING_PHOTOS.length);
-      imgEl.src = toDriveImageUrl(OPENING_PHOTOS[randomIdx]);
+
+    function showCurrentPhoto() {
+      if (pickedPhotos[stepIndex]) {
+        imgEl.src = toDriveImageUrl(pickedPhotos[stepIndex]);
+      }
+    }
+
+    if (pickedPhotos.length > 0) {
+      showCurrentPhoto();
+    } else {
+      window.location.href = NEXT_PAGE;
     }
 
     document.addEventListener("click", () => {
-      window.location.href = NEXT_PAGE;
+      if (stepIndex < pickedPhotos.length - 1) {
+        stepIndex += 1;
+        showCurrentPhoto();
+      } else {
+        window.location.href = NEXT_PAGE;
+      }
     });
   </script>
 </body>
