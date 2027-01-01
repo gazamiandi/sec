@@ -1,5 +1,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbzqNRrLeYmvlvI0vQp3P6ww3WJX3MPE8eSb4jhXqg-ck2Ryph3EYUt9Jqm12e4-01VZkw/exec";
 
+const listPane = document.getElementById("listPane");
+const paneResizer = document.getElementById("paneResizer");
 const itemList = document.getElementById("itemList");
 const itemCount = document.getElementById("itemCount");
 const tagBar = document.getElementById("tagBar");
@@ -14,6 +16,31 @@ let allItems = [];
 let selectedTag = "ALL";
 let slideUrls = [];
 let slideIndex = 0;
+let isResizing = false;
+
+// 세로선 클릭 후 좌우 드래그로 목록/뷰어 너비 조절
+if (paneResizer && listPane) {
+  paneResizer.addEventListener("mousedown", (e) => {
+    if (isMobileViewport()) return;
+    isResizing = true;
+    document.body.classList.add("resizing");
+    e.preventDefault();
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!isResizing) return;
+    const minWidth = 220;
+    const maxWidth = Math.max(minWidth, window.innerWidth - 260);
+    const nextWidth = Math.min(Math.max(e.clientX, minWidth), maxWidth);
+    listPane.style.width = `${nextWidth}px`;
+  });
+
+  document.addEventListener("mouseup", () => {
+    if (!isResizing) return;
+    isResizing = false;
+    document.body.classList.remove("resizing");
+  });
+}
 
 function isMobileViewport() {
   return window.innerWidth <= 768;
