@@ -422,6 +422,3 @@ if (openGuestbookBtn) {
 }
 
 loadArchive();
-
-
-지금 코드가 너무 길어서 그냥 여기서 수정해서 주라
