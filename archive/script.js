@@ -304,7 +304,19 @@ function selectItem(item, itemKey, el, shouldOpenMobileViewer = false) {
     viewerBody.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
   } else {
     slideUrls = [];
-    viewerBody.innerHTML = `<div class="empty-state"></div>`;
+    const displayDate = formatDate(item.date);
+    viewerBody.innerHTML = `
+      <div style="max-width:680px;padding:24px 20px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#777;margin-bottom:8px;">
+          <span>${escapeHtml(item.category || "archive")}</span>
+          <span>${escapeHtml(displayDate)}</span>
+        </div>
+        <h2 style="font-size:18px;font-weight:600;color:#222;line-height:1.45;margin-bottom:16px;">
+          ${escapeHtml(item.title || "제목 없음")}
+        </h2>
+        <div style="font-size:13px;color:#333;line-height:1.7;white-space:pre-wrap;">${escapeHtml(item.description || "")}</div>
+      </div>
+    `;
   }
 
   if (shouldOpenMobileViewer) {
