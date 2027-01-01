@@ -12,7 +12,6 @@ const viewerBody = document.getElementById("viewerBody");
 let slideUrls = [];
 let slideIndex = 0;
 
-// UTC / ISO 날짜 문자열을 한국 시간(KST) YYYY-MM-DD로 변환
 function formatDate(raw) {
   if (!raw) return "";
   const s = String(raw).trim();
@@ -71,28 +70,48 @@ function renderSlide() {
   const imgSrc = toImageUrl(currentRaw);
   vOpenLink.href = currentRaw;
 
+  const arrowStyle = `
+    position:absolute;top:50%;transform:translateY(-50%);
+    background:rgba(255,255,255,0.75);border:1px solid #d4d4d4;
+    color:#222;width:36px;height:36px;font-size:20px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;z-index:2;
+  `;
+
   viewerBody.innerHTML = `
-    <div style="display:flex;flex-direction:column;height:100%;background:#ffffff;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid #d4d4d4;font-size:12px;">
-        <button id="prevSlideBtn" style="border:1px solid #d4d4d4;background:#ffffff;padding:4px 10px;cursor:pointer;">← 이전</button>
-        <span>${slideIndex + 1} / ${slideUrls.length}</span>
-        <button id="nextSlideBtn" style="border:1px solid #d4d4d4;background:#ffffff;padding:4px 10px;cursor:pointer;">다음 →</button>
-      </div>
-      <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;">
-        <img src="${imgSrc}" alt="slide" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+    <div style="position:relative;width:100%;height:100%;background:#ffffff;overflow:hidden;">
+      <img src="${imgSrc}" alt="slide" style="width:100%;height:100%;object-fit:contain;display:block;background:#ffffff;">
+      <button id="prevSlideBtn" aria-label="이전" style="left:14px;${arrowStyle}">‹</button>
+      <button id="nextSlideBtn" aria-label="다음" style="right:14px;${arrowStyle}">›</button>
+      <div style="position:absolute;bottom:12px;right:14px;background:rgba(255,255,255,0.82);border:1px solid #d4d4d4;padding:3px 8px;font-size:11px;color:#444;">
+        ${slideIndex + 1} / ${slideUrls.length}
       </div>
     </div>
   `;
 
-  document.getElementById("prevSlideBtn").onclick = () => {
+  document.getElementById("prevSlideBtn").onclick = (e) => {
+    e.stopPropagation();
     slideIndex = (slideIndex - 1 + slideUrls.length) % slideUrls.length;
     renderSlide();
   };
-  document.getElementById("nextSlideBtn").onclick = () => {
+  document.getElementById("nextSlideBtn").onclick = (e) => {
+    e.stopPropagation();
     slideIndex = (slideIndex + 1) % slideUrls.length;
     renderSlide();
   };
 }
+
+// 키보드 좌우 방향키로도 슬라이드 이동
+document.addEventListener("keydown", (e) => {
+  if (slideUrls.length <= 1) return;
+  if (e.key === "ArrowLeft") {
+    slideIndex = (slideIndex - 1 + slideUrls.length) % slideUrls.length;
+    renderSlide();
+  } else if (e.key === "ArrowRight") {
+    slideIndex = (slideIndex + 1) % slideUrls.length;
+    renderSlide();
+  }
+});
 
 async function loadArchive() {
   try {
@@ -100,60 +119,4 @@ async function loadArchive() {
     const items = await res.json();
     itemCount.textContent = items.length;
 
-    if (items.length === 0) {
-      itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
-      return;
-    }
-
-    itemList.innerHTML = "";
-    items.forEach((item, idx) => {
-      const displayDate = formatDate(item.date);
-      const el = document.createElement("div");
-      el.className = "list-item";
-      el.innerHTML = `
-        <div class="item-meta">
-          <span>${item.category || "ARCHIVE"}</span>
-          <span>${displayDate}</span>
-        </div>
-        <div class="item-title">${item.title || "제목 없음"}</div>
-        <div class="item-desc">${item.description || ""}</div>
-      `;
-      el.onclick = () => selectItem(item, displayDate, el);
-      itemList.appendChild(el);
-
-      if (idx === 0) selectItem(item, displayDate, el);
-    });
-  } catch (err) {
-    itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
-  }
-}
-
-function selectItem(item, displayDate, el) {
-  document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
-  el.classList.add("active");
-
-  vCategory.textContent = item.category || "ARCHIVE";
-  vDate.textContent = displayDate || "";
-  vTitle.textContent = item.title || "제목 없음";
-  vDesc.textContent = item.description || "";
-
-  const rawField = String(item.driveUrl || "").trim();
-  const urls = rawField.split(",").map(s => s.trim()).filter(Boolean);
-
-  if (urls.length > 1) {
-    vOpenLink.classList.remove("hidden");
-    slideUrls = urls;
-    slideIndex = 0;
-    renderSlide();
-  } else if (urls.length === 1) {
-    const embedUrl = toEmbedUrl(urls[0]);
-    vOpenLink.href = urls[0];
-    vOpenLink.classList.remove("hidden");
-    viewerBody.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
-  } else {
-    vOpenLink.classList.add("hidden");
-    viewerBody.innerHTML = `<div class="empty-state">연결된 드라이브 파일이 없습니다.</div>`;
-  }
-}
-
-loadArchive();
+    if (items.length ===
