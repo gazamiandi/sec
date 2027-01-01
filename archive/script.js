@@ -324,7 +324,7 @@ function renderGuestbookViewer() {
   vCategory.textContent = "guestbook";
   vDate.textContent = "";
   vTitle.textContent = "방명록";
-  vDesc.textContent = "";
+  vDesc.textContent = "안녕하세요?";
 
   const listHtml = guestbookEntries.length === 0
     ? `<div class="empty-state" style="padding:16px 0;">첫 번째 글을 남겨보세요.</div>`
