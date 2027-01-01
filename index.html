@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>gazami and i</title>
+  <title>Archive — Portfolio & Notes</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="wrapper">
     <!-- 왼쪽: 텍스트 목록 (제목과 글) -->
-    <aside class="list-pane">
+    <aside class="list-pane" id="listPane">
       <div class="pane-header">
         <span class="site-title">gazami and i</span>
         <span class="count" id="itemCount">0</span>
@@ -19,6 +19,9 @@
         <div class="loading">roading...</div>
       </div>
     </aside>
+
+    <!-- 좌우 너비 조절 세로선 -->
+    <div class="resizer" id="paneResizer" aria-label="영역 너비 조절"></div>
 
     <!-- 오른쪽: 선택한 자료 뷰어 -->
     <main class="viewer-pane">
