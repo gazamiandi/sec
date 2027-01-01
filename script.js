@@ -1,4 +1,4 @@
-const API_URL = "여기에_새_APPS_SCRIPT_EXEC_URL_붙여넣기";
+const API_URL = "https://script.google.com/macros/s/AKfycbzqNRrLeYmvlvI0vQp3P6ww3WJX3MPE8eSb4jhXqg-ck2Ryph3EYUt9Jqm12e4-01VZkw/exec";
 
 const itemList = document.getElementById("itemList");
 const itemCount = document.getElementById("itemCount");
