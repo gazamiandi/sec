@@ -73,7 +73,7 @@ body.resizing .resizer {
   gap: 8px;
   padding: 10px 16px;
   border-bottom: 1px solid #d4d4d4;
-  background: #ffffff;
+  background: #f5f5f5;
 }
 .tag-bar:empty {
   display: none;
@@ -84,7 +84,7 @@ body.resizing .resizer {
   border: none;
   background: transparent;
   color: #a8a8a8;
-  font-size: 11px;
+  font-size: 12px;
   font-family: inherit;
   cursor: pointer;
 }
