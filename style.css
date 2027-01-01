@@ -132,7 +132,7 @@ body {
 .viewer-body {
   flex: 1;
   min-height: 0;
-  background: #ffffff;
+  background: #f4f4f4;
   position: relative;
 }
 
