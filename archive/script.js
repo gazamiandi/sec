@@ -6,10 +6,6 @@ const homeArchiveBtn = document.getElementById("homeArchiveBtn");
 const openGuestbookBtn = document.getElementById("openGuestbookBtn");
 const itemList = document.getElementById("itemList");
 const tagBar = document.getElementById("tagBar");
-const vCategory = document.getElementById("vCategory");
-const vDate = document.getElementById("vDate");
-const vTitle = document.getElementById("vTitle");
-const vDesc = document.getElementById("vDesc");
 const viewerBody = document.getElementById("viewerBody");
 const mobileBackBtn = document.getElementById("mobileBackBtn");
 
@@ -17,6 +13,7 @@ let isGuestbookOpen = false;
 let allItems = [];
 let guestbookEntries = [];
 let selectedTag = "ALL";
+let selectedItemId = null;
 let slideUrls = [];
 let slideIndex = 0;
 let isResizing = false;
@@ -31,7 +28,7 @@ if (paneResizer && listPane) {
 
   document.addEventListener("mousemove", (e) => {
     if (!isResizing) return;
-    const minWidth = 220;
+    const minWidth = 240;
     const maxWidth = Math.max(minWidth, window.innerWidth - 260);
     const nextWidth = Math.min(Math.max(e.clientX, minWidth), maxWidth);
     listPane.style.width = `${nextWidth}px`;
@@ -116,6 +113,10 @@ function parseTags(rawCategory) {
     .filter(Boolean);
 }
 
+function getItemKey(item, idx) {
+  return String(item.id ?? `${item.title || ""}__${item.date || ""}__${idx}`);
+}
+
 function renderTagBar() {
   const tagSet = new Set();
   allItems.forEach(item => {
@@ -152,12 +153,15 @@ function renderFilteredList(selectFirst = false) {
   itemList.innerHTML = "";
   let firstEl = null;
   let firstItem = null;
-  let firstDate = "";
+  let firstKey = "";
 
   filtered.forEach((item, idx) => {
     const displayDate = formatDate(item.date);
+    const itemKey = getItemKey(item, idx);
+    const isSelected = !isGuestbookOpen && selectedItemId === itemKey;
+
     const el = document.createElement("div");
-    el.className = "list-item";
+    el.className = `list-item${isSelected ? " active" : ""}`;
     el.innerHTML = `
       <div class="item-meta">
         <span>${escapeHtml(item.category || "archive")}</span>
@@ -166,18 +170,20 @@ function renderFilteredList(selectFirst = false) {
       <div class="item-title">${escapeHtml(item.title || "제목 없음")}</div>
       <div class="item-desc">${escapeHtml(item.description || "")}</div>
     `;
-    el.onclick = () => selectItem(item, displayDate, el, true);
+    el.onclick = () => selectItem(item, itemKey, el, true);
     itemList.appendChild(el);
 
     if (idx === 0) {
       firstEl = el;
       firstItem = item;
-      firstDate = displayDate;
+      firstKey = itemKey;
     }
   });
 
-  if ((!isGuestbookOpen || selectFirst) && firstItem) {
-    selectItem(firstItem, firstDate, firstEl, false);
+  if ((!isGuestbookOpen && !selectedItemId) || selectFirst) {
+    if (firstItem) {
+      selectItem(firstItem, firstKey, firstEl, false);
+    }
   }
 }
 
@@ -277,17 +283,13 @@ async function loadArchive() {
   }
 }
 
-function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
+function selectItem(item, itemKey, el, shouldOpenMobileViewer = false) {
   isGuestbookOpen = false;
+  selectedItemId = itemKey;
   if (openGuestbookBtn) openGuestbookBtn.classList.remove("active");
 
   document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
   if (el) el.classList.add("active");
-
-  vCategory.textContent = item.category || "archive";
-  vDate.textContent = displayDate || "";
-  vTitle.textContent = item.title || "제목 없음";
-  vDesc.textContent = item.description || "";
 
   const rawField = String(item.driveUrl || "").trim();
   const urls = rawField.split(",").map(s => s.trim()).filter(Boolean);
@@ -302,7 +304,7 @@ function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
     viewerBody.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
   } else {
     slideUrls = [];
-    viewerBody.innerHTML = "";
+    viewerBody.innerHTML = `<div class="empty-state"></div>`;
   }
 
   if (shouldOpenMobileViewer) {
@@ -312,6 +314,7 @@ function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
 
 function returnToArchive() {
   isGuestbookOpen = false;
+  selectedItemId = null;
   if (openGuestbookBtn) openGuestbookBtn.classList.remove("active");
   selectedTag = "ALL";
   renderTagBar();
@@ -321,10 +324,6 @@ function returnToArchive() {
 
 function renderGuestbookViewer() {
   slideUrls = [];
-  vCategory.textContent = "guestbook";
-  vDate.textContent = "";
-  vTitle.textContent = "방명록";
-  vDesc.textContent = "안녕하세요?";
 
   const listHtml = guestbookEntries.length === 0
     ? `<div class="empty-state" style="padding:16px 0;">첫 번째 글을 남겨보세요.</div>`
@@ -340,6 +339,10 @@ function renderGuestbookViewer() {
 
   viewerBody.innerHTML = `
     <div class="guestbook-wrap">
+      <div class="guestbook-header">
+        <div class="guestbook-title">방명록</div>
+        <p class="guestbook-greeting">안녕하세요?</p>
+      </div>
       <form class="guestbook-form" id="guestbookForm">
         <input type="text" class="guestbook-input" id="gbName" placeholder="name(option)" maxlength="30">
         <textarea class="guestbook-textarea" id="gbMessage" placeholder=" " required maxlength="500"></textarea>
