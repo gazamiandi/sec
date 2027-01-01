@@ -56,7 +56,10 @@
       "https://drive.google.com/file/d/1tfWizIJ152fSeDTLRogiHJEeGRgbPc1H/view?usp=sharing"
     ];
 
-    const PICK_COUNT = 3; // 8장 중 랜덤으로 뽑아 보여줄 장수
+    // 마지막(3번째)에 항상 고정으로 보여줄 사진 주소
+    const FIXED_LAST_PHOTO = "https://drive.google.com/file/d/1iCWUXZs-Qgcbh1Vez8EGhGOE4TSDbiae/view?usp=sharing";
+
+    const RANDOM_PICK_COUNT = 2; // 앞에서 랜덤으로 뽑을 장수
     const NEXT_PAGE = "./archive";
 
     function toDriveImageUrl(rawUrl) {
@@ -69,8 +72,11 @@
       return url;
     }
 
-    function pickRandomPhotos(list, count) {
-      const valid = list.map(u => String(u || "").trim()).filter(Boolean);
+    function pickRandomPhotos(list, count, excludeUrl = "") {
+      const exclude = String(excludeUrl || "").trim();
+      const valid = list
+        .map(u => String(u || "").trim())
+        .filter(u => u && u !== exclude);
       const copy = [...valid];
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -79,7 +85,11 @@
       return copy.slice(0, Math.min(count, copy.length));
     }
 
-    const pickedPhotos = pickRandomPhotos(OPENING_PHOTOS, PICK_COUNT);
+    const pickedPhotos = pickRandomPhotos(OPENING_PHOTOS, RANDOM_PICK_COUNT, FIXED_LAST_PHOTO);
+    if (FIXED_LAST_PHOTO && FIXED_LAST_PHOTO.trim() && !FIXED_LAST_PHOTO.includes("여기에_고정할")) {
+      pickedPhotos.push(FIXED_LAST_PHOTO.trim());
+    }
+
     let stepIndex = 0;
     const imgEl = document.getElementById("splashImg");
 
@@ -122,54 +132,4 @@
       let width = 0;
       let height = 0;
 
-      function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      const totalFlakes = 32;
-      const flakes = Array.from({ length: totalFlakes }, (_, i) => ({
-        x: Math.random() * width,
-        y: -15 - i * 14 - Math.random() * 25,
-        r: 1.1 + Math.random() * 1.7,
-        speedY: 0.22 + Math.random() * 0.42,
-        driftAmp: 0.15 + Math.random() * 0.35,
-        driftPhase: Math.random() * Math.PI * 2,
-        alpha: 0.3 + Math.random() * 0.4
-      }));
-
-      let tick = 0;
-
-      function draw() {
-        tick += 0.015;
-        ctx.clearRect(0, 0, width, height);
-
-        for (const f of flakes) {
-          if (f.y >= -6) {
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-            ctx.fill();
-          }
-
-          f.y += f.speedY;
-          f.x += Math.sin(tick + f.driftPhase) * f.driftAmp;
-
-          if (f.y > height + 8) {
-            f.y = -12 - Math.random() * 60;
-            f.x = Math.random() * width;
-          }
-          if (f.x > width + 8) f.x = -8;
-          if (f.x < -8) f.x = width + 8;
-        }
-
-        requestAnimationFrame(draw);
-      }
-
-      draw();
-    })();
-  </script>
-</body>
-</html>
+      function resize()
