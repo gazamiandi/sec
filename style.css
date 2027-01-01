@@ -51,21 +51,20 @@ body {
 }
 
 .tag-btn {
-  padding: 3px 8px;
-  border: 1px solid #d4d4d4;
-  background: #ffffff;
-  color: #555;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a8a8a8;
   font-size: 11px;
+  font-family: inherit;
   cursor: pointer;
 }
 .tag-btn:hover {
-  background: #f7f7f7;
-  color: #222;
+  color: #222222;
 }
 .tag-btn.active {
-  background: #222;
-  color: #ffffff;
-  border-color: #222;
+  color: #222222;
+  font-weight: 500;
 }
 
 .item-list {
