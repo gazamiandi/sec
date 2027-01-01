@@ -389,3 +389,13 @@ body.resizing .resizer {
     min-height: 0;
   }
 }
+
+::selection {
+  background-color: #003366; /* 드래그 배경색 */
+  color: #fff799; /* 선택된 글자색 */
+}
+
+::-moz-selection {
+  background-color: #003366;
+  color: #fff799;
+}
