@@ -319,10 +319,11 @@ function renderGuestbookListPane() {
 
 function renderGuestbookViewer() {
   slideUrls = [];
-  vCategory.textContent = "GUESTBOOK";
+  vCategory.textContent = "guestbook";
   vDate.textContent = "";
   vTitle.textContent = "방명록";
-
+  vDesc.textContent = ""; // 이전 게시글 설명이 남아 있지 않도록 초기화
+  
   const listHtml = guestbookEntries.length === 0
     ? `<div class="empty-state" style="padding:16px 0;">첫 번째 글을 남겨보세요.</div>`
     : guestbookEntries.map((entry) => `
