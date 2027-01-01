@@ -5,7 +5,6 @@ const paneResizer = document.getElementById("paneResizer");
 const homeArchiveBtn = document.getElementById("homeArchiveBtn");
 const openGuestbookBtn = document.getElementById("openGuestbookBtn");
 const itemList = document.getElementById("itemList");
-const itemCount = document.getElementById("itemCount");
 const tagBar = document.getElementById("tagBar");
 const vCategory = document.getElementById("vCategory");
 const vDate = document.getElementById("vDate");
@@ -145,8 +144,6 @@ function renderFilteredList(selectFirst = false) {
     ? allItems
     : allItems.filter(item => parseTags(item.category).includes(selectedTag));
 
-  itemCount.textContent = filtered.length;
-
   if (filtered.length === 0) {
     itemList.innerHTML = `<div class="loading">해당 태그의 글이 없습니다.</div>`;
     return;
@@ -269,7 +266,6 @@ async function loadArchive() {
     const res = await fetch(API_URL);
     allItems = await res.json();
 
-    itemCount.textContent = allItems.length;
     if (allItems.length === 0) {
       itemList.innerHTML = `<div class="loading">아직 등록된 자료가 없습니다.</div>`;
       return;
