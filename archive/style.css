@@ -66,12 +66,43 @@ body.resizing .resizer {
   letter-spacing: 0.04em;
 }
 
-/* 글 목록 위 태그 모음 */
+/* 상단 모드 탭 (ARCHIVE / GUESTBOOK) */
+.mode-tabs {
+  display: flex;
+  border-bottom: 1px solid #d4d4d4;
+  background: #ffffff;
+}
+
+.mode-tab {
+  flex: 1;
+  padding: 9px 12px;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #999;
+  font-size: 11px;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.mode-tab:last-child {
+  border-right: none;
+}
+.mode-tab:hover {
+  color: #222;
+  background: #f7f7f7;
+}
+.mode-tab.active {
+  color: #222;
+  font-weight: 600;
+  background: #f2f2f2;
+}
+
 /* 글 목록 위 태그 모음 */
 .tag-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px; /* 기존 8px에서 항목 좌우/줄 간격 확장 */
+  gap: 14px;
   padding: 10px 16px;
   border-bottom: 1px solid #d4d4d4;
   background: #ffffff;
@@ -85,7 +116,7 @@ body.resizing .resizer {
   border: none;
   background: transparent;
   color: #a8a8a8;
-  font-size: 12px; /* 11px -> 12px */
+  font-size: 12px;
   font-family: inherit;
   cursor: pointer;
 }
@@ -188,6 +219,7 @@ body.resizing .resizer {
   min-height: 0;
   background: #ffffff;
   position: relative;
+  overflow-y: auto;
 }
 
 .viewer-body iframe {
@@ -195,6 +227,82 @@ body.resizing .resizer {
   height: 100%;
   border: none;
   display: block;
+}
+
+/* 방명록 영역 */
+.guestbook-wrap {
+  max-width: 680px;
+  padding: 24px 20px;
+}
+
+.guestbook-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #d4d4d4;
+  margin-bottom: 20px;
+}
+
+.guestbook-input,
+.guestbook-textarea {
+  width: 100%;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #222;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 11px;
+  outline: none;
+}
+.guestbook-input:focus,
+.guestbook-textarea:focus {
+  border-color: #222;
+}
+.guestbook-textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.guestbook-submit {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border: 1px solid #222;
+  background: #222;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.guestbook-submit:hover {
+  background: #444;
+}
+.guestbook-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.guestbook-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #ececec;
+}
+.guestbook-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 6px;
+}
+.guestbook-author {
+  font-weight: 600;
+  color: #222;
+}
+.guestbook-text {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
 
 .empty-state, .loading {
@@ -206,9 +314,12 @@ body.resizing .resizer {
 .hidden { display: none !important; }
 
 /* 얇은 스크롤바 */
-.item-list::-webkit-scrollbar { width: 5px; }
-.item-list::-webkit-scrollbar-thumb { background: #d4d4d4; }
-.item-list::-webkit-scrollbar-track { background: #ffffff; }
+.item-list::-webkit-scrollbar,
+.viewer-body::-webkit-scrollbar { width: 5px; }
+.item-list::-webkit-scrollbar-thumb,
+.viewer-body::-webkit-scrollbar-thumb { background: #d4d4d4; }
+.item-list::-webkit-scrollbar-track,
+.viewer-body::-webkit-scrollbar-track { background: #ffffff; }
 
 /* 모바일 화면 (768px 이하): 목록 ↔ 뷰어 전환 */
 @media (max-width: 768px) {
