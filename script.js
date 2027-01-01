@@ -7,9 +7,33 @@ const vDate = document.getElementById("vDate");
 const vTitle = document.getElementById("vTitle");
 const vDesc = document.getElementById("vDesc");
 const viewerBody = document.getElementById("viewerBody");
+const mobileBackBtn = document.getElementById("mobileBackBtn");
 
 let slideUrls = [];
 let slideIndex = 0;
+
+function isMobileViewport() {
+  return window.innerWidth <= 768;
+}
+
+function enterMobileViewer() {
+  if (!isMobileViewport()) return;
+  document.body.classList.add("mobile-view-viewer");
+  mobileBackBtn.classList.remove("hidden");
+}
+
+function exitMobileViewer() {
+  document.body.classList.remove("mobile-view-viewer");
+  mobileBackBtn.classList.add("hidden");
+}
+
+mobileBackBtn.onclick = () => exitMobileViewer();
+
+window.addEventListener("resize", () => {
+  if (!isMobileViewport()) {
+    exitMobileViewer();
+  }
+});
 
 function formatDate(raw) {
   if (!raw) return "";
@@ -134,17 +158,18 @@ async function loadArchive() {
         <div class="item-title">${item.title || "제목 없음"}</div>
         <div class="item-desc">${item.description || ""}</div>
       `;
-      el.onclick = () => selectItem(item, displayDate, el);
+      el.onclick = () => selectItem(item, displayDate, el, true);
       itemList.appendChild(el);
 
-      if (idx === 0) selectItem(item, displayDate, el);
+      // PC 화면에서는 첫 항목을 미리 선택해 두되, 모바일에서는 목록 화면을 먼저 유지
+      if (idx === 0) selectItem(item, displayDate, el, false);
     });
   } catch (err) {
     itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
   }
 }
 
-function selectItem(item, displayDate, el) {
+function selectItem(item, displayDate, el, shouldOpenMobileViewer = false) {
   document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
   el.classList.add("active");
 
@@ -167,6 +192,10 @@ function selectItem(item, displayDate, el) {
   } else {
     slideUrls = [];
     viewerBody.innerHTML = "";
+  }
+
+  if (shouldOpenMobileViewer) {
+    enterMobileViewer();
   }
 }
 
