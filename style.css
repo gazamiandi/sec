@@ -8,6 +8,15 @@ body {
   overflow: hidden;
 }
 
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.resizing .viewer-body iframe {
+  pointer-events: none;
+}
+
 .wrapper {
   display: flex;
   width: 100%;
@@ -18,12 +27,32 @@ body {
 /* 왼쪽: 목록 영역 */
 .list-pane {
   width: 340px;
+  min-width: 220px;
+  max-width: 70vw;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #d4d4d4;
   height: 100%;
   background: #ffffff;
+}
+
+/* 좌우 분할 세로선 (드래그 핸들) */
+.resizer {
+  width: 5px;
+  margin-left: -2px;
+  margin-right: -2px;
+  padding: 0 2px;
+  background-clip: content-box;
+  background-color: #d4d4d4;
+  cursor: col-resize;
+  flex-shrink: 0;
+  z-index: 5;
+  transition: background-color 0.15s ease;
+}
+
+.resizer:hover,
+body.resizing .resizer {
+  background-color: #888888;
 }
 
 .pane-header {
@@ -41,7 +70,7 @@ body {
 .tag-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 16px;
   border-bottom: 1px solid #d4d4d4;
   background: #ffffff;
@@ -188,8 +217,13 @@ body {
     overflow: hidden;
   }
 
+  .resizer {
+    display: none;
+  }
+
   .list-pane {
-    width: 100%;
+    width: 100% !important;
+    max-width: 100%;
     height: 100%;
     border-right: none;
   }
