@@ -9,30 +9,89 @@ const vDesc = document.getElementById("vDesc");
 const vOpenLink = document.getElementById("vOpenLink");
 const viewerBody = document.getElementById("viewerBody");
 
-// 구글 드라이브/문서 공유 링크를 미리보기(embed) 주소로 자동 변환
-function toEmbedUrl(rawUrl) {
+let slideUrls = [];
+let slideIndex = 0;
+
+// UTC / ISO 날짜 문자열을 한국 시간(KST) YYYY-MM-DD로 변환
+function formatDate(raw) {
+  if (!raw) return "";
+  const s = String(raw).trim();
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(d);
+    const y = parts.find(p => p.type === "year")?.value;
+    const m = parts.find(p => p.type === "month")?.value;
+    const day = parts.find(p => p.type === "day")?.value;
+    if (y && m && day) return `${y}-${m}-${day}`;
+  }
+  return s;
+}
+
+function extractDriveId(rawUrl) {
   if (!rawUrl) return "";
   const url = String(rawUrl).trim();
-
-  // 일반 파일 (PDF, Word, 이미지, 영상 등): /file/d/ID/...
   const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileMatch) {
-    return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
-  }
-
-  // 구글 문서 (Docs, Sheets, Slides)
+  if (fileMatch) return fileMatch[1];
   const docsMatch = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
-  if (docsMatch) {
-    return `https://docs.google.com/${docsMatch[1]}/d/${docsMatch[2]}/preview`;
-  }
-
-  // ?id=ID 형식
+  if (docsMatch) return { type: docsMatch[1], id: docsMatch[2] };
   const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (idMatch) {
-    return `https://drive.google.com/file/d/${idMatch[1]}/preview`;
-  }
+  if (idMatch) return idMatch[1];
+  return null;
+}
 
+function toEmbedUrl(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  const parsed = extractDriveId(url);
+  if (parsed && typeof parsed === "object") {
+    return `https://docs.google.com/${parsed.type}/d/${parsed.id}/preview`;
+  }
+  if (parsed) {
+    return `https://drive.google.com/file/d/${parsed}/preview`;
+  }
   return url;
+}
+
+function toImageUrl(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  const parsed = extractDriveId(url);
+  if (parsed && typeof parsed === "string") {
+    return `https://drive.google.com/thumbnail?id=${parsed}&sz=w1600`;
+  }
+  return toEmbedUrl(url);
+}
+
+function renderSlide() {
+  if (slideUrls.length === 0) return;
+  const currentRaw = slideUrls[slideIndex];
+  const imgSrc = toImageUrl(currentRaw);
+  vOpenLink.href = currentRaw;
+
+  viewerBody.innerHTML = `
+    <div style="display:flex;flex-direction:column;height:100%;background:#ffffff;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid #d4d4d4;font-size:12px;">
+        <button id="prevSlideBtn" style="border:1px solid #d4d4d4;background:#ffffff;padding:4px 10px;cursor:pointer;">← 이전</button>
+        <span>${slideIndex + 1} / ${slideUrls.length}</span>
+        <button id="nextSlideBtn" style="border:1px solid #d4d4d4;background:#ffffff;padding:4px 10px;cursor:pointer;">다음 →</button>
+      </div>
+      <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;">
+        <img src="${imgSrc}" alt="slide" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+      </div>
+    </div>
+  `;
+
+  document.getElementById("prevSlideBtn").onclick = () => {
+    slideIndex = (slideIndex - 1 + slideUrls.length) % slideUrls.length;
+    renderSlide();
+  };
+  document.getElementById("nextSlideBtn").onclick = () => {
+    slideIndex = (slideIndex + 1) % slideUrls.length;
+    renderSlide();
+  };
 }
 
 async function loadArchive() {
@@ -48,39 +107,47 @@ async function loadArchive() {
 
     itemList.innerHTML = "";
     items.forEach((item, idx) => {
+      const displayDate = formatDate(item.date);
       const el = document.createElement("div");
       el.className = "list-item";
       el.innerHTML = `
         <div class="item-meta">
           <span>${item.category || "ARCHIVE"}</span>
-          <span>${item.date || ""}</span>
+          <span>${displayDate}</span>
         </div>
         <div class="item-title">${item.title || "제목 없음"}</div>
         <div class="item-desc">${item.description || ""}</div>
       `;
-      el.onclick = () => selectItem(item, el);
+      el.onclick = () => selectItem(item, displayDate, el);
       itemList.appendChild(el);
 
-      // 첫 번째 항목은 기본으로 열어둠
-      if (idx === 0) selectItem(item, el);
+      if (idx === 0) selectItem(item, displayDate, el);
     });
   } catch (err) {
     itemList.innerHTML = `<div class="loading">불러오지 못했어요. API_URL을 확인해주세요.</div>`;
   }
 }
 
-function selectItem(item, el) {
+function selectItem(item, displayDate, el) {
   document.querySelectorAll(".list-item").forEach(n => n.classList.remove("active"));
   el.classList.add("active");
 
   vCategory.textContent = item.category || "ARCHIVE";
-  vDate.textContent = item.date || "";
+  vDate.textContent = displayDate || "";
   vTitle.textContent = item.title || "제목 없음";
   vDesc.textContent = item.description || "";
 
-  const embedUrl = toEmbedUrl(item.driveUrl);
-  if (embedUrl) {
-    vOpenLink.href = item.driveUrl;
+  const rawField = String(item.driveUrl || "").trim();
+  const urls = rawField.split(",").map(s => s.trim()).filter(Boolean);
+
+  if (urls.length > 1) {
+    vOpenLink.classList.remove("hidden");
+    slideUrls = urls;
+    slideIndex = 0;
+    renderSlide();
+  } else if (urls.length === 1) {
+    const embedUrl = toEmbedUrl(urls[0]);
+    vOpenLink.href = urls[0];
     vOpenLink.classList.remove("hidden");
     viewerBody.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
   } else {
