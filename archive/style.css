@@ -38,19 +38,32 @@ body.resizing .viewer-body iframe {
 
 /* 좌우 분할 세로선 (드래그 핸들) */
 .resizer {
-  width: 7px;
-  background-clip: content-box;
-  background-color: #d4d4d4;
+  position: relative;
+  width: 9px;
+  margin-left: -4px;
+  margin-right: -4px;
+  background: transparent;
   cursor: col-resize;
   flex-shrink: 0;
   z-index: 5;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.resizer:hover,
-body.resizing .resizer {
+.resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  background-color: #d4d4d4;
+  transition: width 0.12s ease, background-color 0.12s ease;
+}
+
+.resizer:hover::after,
+body.resizing .resizer::after {
+  width: 4px;
   background-color: #222222;
-  box-shadow: 0 0 0 2px #222222;
 }
 
 .pane-header {
