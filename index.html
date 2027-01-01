@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>gazami and i</title>
   <style>
-- { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background: #003366;
       cursor: pointer;
       overflow: hidden;
@@ -17,21 +18,24 @@
     }
 
     .splash-wrap {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: 2;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
     }
 
     .splash-wrap img {
       max-width: min(720px, 88vw);
       max-height: 78vh;
+      max-height: 78dvh;
       object-fit: contain;
       display: block;
+      margin: auto;
       user-select: none;
     }
   </style>
@@ -56,7 +60,7 @@
       "https://drive.google.com/file/d/1tfWizIJ152fSeDTLRogiHJEeGRgbPc1H/view?usp=sharing"
     ];
 
-    const PICK_COUNT = 3; // 8장 중 랜덤으로 뽑아 보여줄 장수
+    const PICK_COUNT = 3;
     const NEXT_PAGE = "./archive";
 
     function toDriveImageUrl(rawUrl) {
