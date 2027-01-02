@@ -434,3 +434,7 @@ if (openGuestbookBtn) {
 }
 
 loadArchive();
+if (!sessionStorage.getItem("gazami_visited")) {
+  sessionStorage.setItem("gazami_visited", "1");
+  fetch(`${API_URL}?type=visit`).catch(() => {});
+}
